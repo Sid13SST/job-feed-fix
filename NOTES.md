@@ -1,0 +1,6 @@
+# NOTES
+**What broke:** (1) `min_years` took the last number in the string, so "0-2 yrs" gave 2 and "1-3 years" gave 3, and those freshers were dropped. (2) `normalize_city` looked up aliases with the raw text, so "bangalore" worked but "Bangalore" did not. (3) `dedupe` keyed on exact text, so case differences and city aliases made duplicates (325 posts became 231 unique).
+**What I changed:** `min_years` now uses the first number. City matching ignores case and extra spaces. `dedupe` compares company, title and normalised city case-insensitively and keeps the first post. The `?utm_source` URL difference no longer matters because the URL is not in the key.
+**Added:** `search(jobs, city=None, role_contains=None, fresher_only=True)` (cleans, filters, newest first) and `GET /jobs?city=Pune&q=analyst` in `jobfeed/api.py` (standard library WSGI, run `python -m jobfeed.api`). New tests are in `tests/test_search_api.py`; the original tests are untouched.
+**Threw away:** a Flask version (extra dependency for one route) and dedupe by URL (URLs differ for the same post).
+**Not done / limits:** I did not deploy the endpoint, so there is no live URL. Experience text that has no number and no "fresher"/"intern" is treated as not a fresher post. "1-3 years" counts as fresher because it accepts 1 year, as ISSUE.md defines.
